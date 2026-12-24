@@ -1,68 +1,44 @@
-
 pipeline {
-
     agent any
 
-    options {
-        timestamps()
+    environment {
+        DEPLOY_SERVER = 'DEPLOYMENT_PRIVATE_IP'
+        DEPLOY_PATH = '/var/www/html'
     }
 
     stages {
 
         stage('Checkout') {
             steps {
-                echo 'Downloading code from GitHub'
-
+                echo 'Checking out source code'
                 checkout scm
             }
         }
 
-        stage('Validate') {
+        stage('Build') {
             steps {
-                echo 'Checking website files'
+                echo 'Preparing website files'
+                sh 'ls -la'
+            }
+        }
 
+        stage('Test') {
+            steps {
                 sh '''
-                    if [ ! -f index.html ]; then
-                        echo "index.html not found"
-                        exit 1
-                    fi
-
-                    echo "Website files verified"
+                    test -f index.html
+                    test -f style.css
+                    echo "Website validation successful"
                 '''
             }
         }
 
         stage('Deploy') {
             steps {
-
-                echo 'Deploying to deployment server'
-
-                sshagent(credentials: ['deployment-ssh']) {
-
+                sshagent(credentials: ['deployment-ssh-key']) {
                     sh '''
-                        scp -o StrictHostKeyChecking=no \
-                            index.html \
-                            deploy@172.31.0.32:/var/www/html/index.html
-
-                        ssh -o StrictHostKeyChecking=no \
-                            deploy@172.31.0.32 \
-                            "chmod 644 /var/www/html/index.html"
-                    '''
-                }
-            }
-        }
-
-        stage('Verify Deployment') {
-            steps {
-
-                echo 'Verifying website'
-
-                sshagent(credentials: ['deployment-ssh']) {
-
-                    sh '''
-                        ssh -o StrictHostKeyChecking=no \
-                            deploy@172.31.0.32 \
-                            "curl -f http://localhost/"
+                        scp -o StrictHostKeyChecking=yes \
+                        index.html style.css \
+                        deploy@$DEPLOY_SERVER:$DEPLOY_PATH/
                     '''
                 }
             }
@@ -70,13 +46,12 @@ pipeline {
     }
 
     post {
-
         success {
-            echo 'SUCCESS: Website deployed!'
+            echo 'Website deployment successful!'
         }
 
         failure {
-            echo 'FAILED: Check Jenkins Console Output'
+            echo 'Website deployment failed!'
         }
     }
 }
