@@ -22,27 +22,35 @@ pipeline {
             }
         }
 
-        stage('Test') {
-            steps {
-                sh '''
-                    test -f index.html
-                    test -f style.css
-                    echo "Website validation successful"
-                '''
-            }
-        }
+     
+stage('Test') {
+    steps {
+        echo 'Validating website files'
 
-        stage('Deploy') {
-            steps {
-                sshagent(credentials: ['deployment-ssh-key']) {
-                    sh '''
-                        scp -o StrictHostKeyChecking=yes \
-                        index.html style.css \
-                        deploy@$DEPLOY_SERVER:$DEPLOY_PATH/
-                    '''
-                }
-            }
+        sh '''
+            test -f index.html
+            grep -q '<html' index.html
+            grep -q '<style>' index.html
+
+            echo "Website validation successful"
+        '''
+    }
+}
+
+stage('Deploy') {
+    steps {
+        echo 'Deploying website to EC2'
+
+        sshagent(credentials: ['deployment-ssh-key']) {
+            sh '''
+                scp -o StrictHostKeyChecking=yes \
+                index.html \
+                deploy@$DEPLOY_SERVER:$DEPLOY_PATH/
+            '''
         }
+    }
+}
+
     }
 
     post {
