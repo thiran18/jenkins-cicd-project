@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DEPLOY_SERVER = 'DEPLOYMENT_PRIVATE_IP'
+        DEPLOY_SERVER = '172.31.9.87'
         DEPLOY_PATH = '/var/www/html'
     }
 
