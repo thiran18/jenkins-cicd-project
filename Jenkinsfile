@@ -55,7 +55,7 @@ stage('Deploy') {
 
     post {
         success {
-            echo 'Website deployment successful!'
+            echo 'Website deployment is successful!'
         }
 
         failure {
