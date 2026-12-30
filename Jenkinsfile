@@ -41,7 +41,7 @@ stage('Deploy') {
     steps {
         echo 'Deploying website to EC2'
 
-        sshagent(credentials: ['deployment-ssh-key']) {
+        sshagent(credentials: ['deployment-ssh-keys']) {
             sh '''
                 scp -o StrictHostKeyChecking=yes \
                 index.html \
