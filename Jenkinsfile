@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DEPLOY_SERVER = '172.31.15.94'
+        DEPLOY_SERVER = '172.31.15.74'
         DEPLOY_PATH = '/var/www/html'
     }
 
